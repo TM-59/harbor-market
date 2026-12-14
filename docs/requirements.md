@@ -26,3 +26,13 @@ M2, the pure domain (standard library only; see tests/test_domain.py):
 lint, format, typing, import contracts, Django system checks and both test suites.
 Native JUnit is written separately for unit and integration; `test-results/` and
 SQLite files remain untracked.
+
+## M4: the static browser version (#4)
+
+- REQ-WEB-RULES: `web/rules.mjs` gives the Python market table and, for every step of 60 fixed trading
+  scripts, the same day, coins, cargo and settlement or the same refusal (`web/vectors.json`,
+  `node --test web/rules.test.mjs`).
+- REQ-WEB-VECTORS: `web/vectors.json` is exactly what the Python domain writes (`tests/test_web_vectors.py`).
+- REQ-WEB-SCREEN: one screen plays a six-day session to settlement by touch or keyboard on iPhone-sized
+  portrait and landscape screens (text 14 CSS px or more, tap targets 44 CSS px or more, no horizontal
+  scroll), measured with an automated touch check in a headless browser; a refused trade keeps the input.
