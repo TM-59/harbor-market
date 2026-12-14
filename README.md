@@ -2,8 +2,20 @@
 
 A single-player harbor trading game designed around coins, limited cargo and six
 market days. M3 adds start, buy, sell, advance and read use cases backed by Django
-ORM and SQLite; the trading rules remain a pure domain. Browser gameplay is still
-planned, so there is no playable screenshot at this stage.
+ORM and SQLite; the trading rules remain a pure domain. M4 adds a static browser
+version (no server), below.
+
+## Play in the browser (no server)
+
+`make web` checks the JavaScript rules (`web/rules.mjs`) against the Python domain
+(`web/vectors.json`, written by `PYTHONPATH=src uv run --locked python scripts/web_vectors.py`:
+the market table and every step of 60 fixed trading scripts, including refusals) with
+`node --test`, then copies the page to `dist/`. Open `dist/index.html` through any static file
+server. Pick grain or salt and a quantity, buy or sell, go on to the next day, and settle after day
+six. A refused trade keeps your choice so you can correct it. The owner plays it on a private site
+behind an owner-only gate, which runs `make web` to build it. The Django/SQLite server version stays.
+
+![The browser version on an iPhone-sized screen](docs/images/web-portrait.png)
 
 The rules can be tried from Python without Django:
 
@@ -48,4 +60,4 @@ test execution.
 
 See [domain vocabulary and roadmap](docs/domain.md), [requirements](docs/requirements.md)
 and [test inventory](test-inventory.json). M2 implements the pure domain, M3 adds
-use cases and Django ORM/SQLite migrations (this version), M4 adds the browser screen.
+use cases and Django ORM/SQLite migrations, M4 adds the static browser version (this version).
