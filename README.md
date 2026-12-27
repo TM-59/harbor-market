@@ -14,6 +14,8 @@ the market table and every step of 60 fixed trading scripts, including refusals)
 server. Pick grain or salt and a quantity, buy or sell, go on to the next day, and settle after day
 six. A refused trade keeps your choice so you can correct it. The owner plays it on a private site
 behind an owner-only gate, which runs `make web` to build it. The Django/SQLite server version stays.
+"Help" at the top opens the how-to-play page, and the button next to it switches between English and Japanese
+(`web/i18n.mjs`; `web/i18n.test.mjs` compares the page with the rules).
 
 ![The browser version on an iPhone-sized screen](docs/images/web-portrait.png)
 

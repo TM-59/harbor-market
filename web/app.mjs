@@ -1,5 +1,6 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: pick a good and a quantity, buy or sell, then go on to the next day.
+import { HELP, ICONS, WORDS } from './i18n.mjs'
 import { CAPACITY, createSession, DAYS, GOODS, MARKET, STARTING_COINS } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -7,6 +8,26 @@ let session = createSession()
 let good = 'grain'
 let qty = 1
 let error = ''
+
+// The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
+const KEY = 'harbor-market-lang'
+let lang = navigator.language.startsWith('ja') ? 'ja' : 'en'
+try {
+  lang = localStorage.getItem(KEY) ?? lang
+} catch {
+  // Blocked storage: keep the browser's language
+}
+if (!(lang in WORDS)) lang = 'en'
+const setLang = (code) => {
+  lang = code
+  try {
+    localStorage.setItem(KEY, code)
+  } catch {
+    // Blocked storage: the choice still holds until the page closes
+  }
+  render()
+}
+$('lang').addEventListener('click', () => setLang(lang === 'ja' ? 'en' : 'ja'))
 
 const pick = GOODS.map((g) => {
   const b = document.createElement('button')
@@ -25,7 +46,7 @@ const act = (fn) => {
     fn()
     error = ''
   } catch (e) {
-    error = `Not done: ${e.message}.` // the quantity and good stay, so the player can correct them
+    error = e.message // the quantity and good stay, so the player can correct them
   }
   render()
 }
@@ -47,6 +68,11 @@ $('again').addEventListener('click', () => {
 })
 
 function render() {
+  const w = WORDS[lang]
+  document.documentElement.lang = lang
+  $('lang').textContent = w.other
+  for (const [id, text] of Object.entries(w)) if (typeof text === 'string' && $(id) && id !== 'less' && id !== 'more') $(id).textContent = text
+  for (const id of ['less', 'more']) $(id).setAttribute('aria-label', w[id])
   const s = session.state()
   $('coins').textContent = String(s.coins)
   $('grain').textContent = String(s.grain)
@@ -56,18 +82,30 @@ function render() {
   ).join('')
   for (const b of pick) {
     b.setAttribute('aria-pressed', String(b.dataset.good === good))
-    b.textContent = `${b.dataset.good} (${s.quotes[b.dataset.good]} each)`
+    b.textContent = w.good(b.dataset.good, s.quotes[b.dataset.good])
   }
   $('qty').textContent = String(qty)
   for (const id of ['less', 'more', 'buy', 'sell', 'next']) $(id).disabled = s.settled
   for (const b of pick) b.disabled = s.settled
-  $('next').textContent = s.day < DAYS ? `Go to day ${s.day + 1}` : 'Sell everything and settle'
-  $('error').textContent = error
-  const gain = s.coins - STARTING_COINS
-  $('status').textContent = s.settled
-    ? `Settled with ${s.coins} coins (${gain >= 0 ? '+' : ''}${gain}).`
-    : `Day ${s.day} of ${DAYS} · ${s.space} of ${CAPACITY} slots free`
+  $('next').textContent = s.day < DAYS ? w.next(s.day + 1) : w.settle
+  $('error').textContent = error && w.refused(error)
+  $('status').textContent = s.settled ? w.settled(s.coins, s.coins - STARTING_COINS) : w.day(s.day, DAYS, s.space, CAPACITY)
 }
+
+// The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
+// there is no clock to stop: help.js keeps the keys away from the page while it is open.
+const help = window.TmHelp.mount({
+  text: HELP,
+  icons: ICONS,
+  lang: () => lang,
+  setLang,
+  button: () => $('help'),
+  pause: () => {},
+  place: () => [session.state(), good, qty],
+  clock: () => session.state().day,
+  play: () => {},
+})
+$('help').addEventListener('click', help.open)
 
 // Hook for the automated touch check (a headless browser taps the screen): the goal is a settled
 // session; hint() is the centre of the next-day button (or New session at the end), in CSS px.
