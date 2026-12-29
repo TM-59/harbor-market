@@ -12,9 +12,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;
 padding:12px 16px calc(20px + env(safe-area-inset-bottom));touch-action:manipulation}
 main{max-width:640px;margin:0 auto;display:grid;gap:12px}
-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 56px 6px 0;background:var(--bg)}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 56px 6px 0;background:var(--bg)}
 h1{font-size:20px;margin:0 auto 0 0;white-space:nowrap}
 header button{min-height:46px;min-width:46px;font:700 15px system-ui,-apple-system,sans-serif;padding:0 12px;white-space:nowrap;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#records.has-new{border-color:var(--accent);color:var(--accent)}
 @media (max-width:420px){header{gap:6px}header button{padding:0 9px}h1{font-size:17px;line-height:1.2;white-space:normal}}
 :root{--tmhelp-bg:#0d1517;--tmhelp-ink:#eaf4f4;--tmhelp-accent:#3fb6a8;--tmhelp-line:#2c4248}
 p{margin:0}
@@ -39,7 +40,7 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 </head>
 <body>
 <main>
-<header><h1>Harbor Market</h1><button id="help" type="button">Help</button><button id="lang" type="button"></button></header>
+<header><h1>Harbor Market</h1><button id="records" type="button">Records 0%</button><button id="help" type="button">Help</button><button id="lang" type="button"></button></header>
 <p class="sub" id="lead">Trade grain and salt for six market days. You start with 20 coins and eight cargo slots. Buy low, sell high; after day six anything left is sold at day-six prices. The prices below are the same every session.</p>
 <p id="status" aria-live="polite"></p>
 <div class="card hold"><div><b id="coins"></b><span id="coins-name"></span></div><div><b id="grain"></b><span id="grain-name"></span></div><div><b id="salt"></b><span id="salt-name"></span></div></div>
