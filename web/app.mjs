@@ -1,6 +1,15 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: pick a good and a quantity, buy or sell, then go on to the next day.
 import { HELP, ICONS, WORDS } from './i18n.mjs'
+import {
+  buttonLabel,
+  hasNew,
+  loadStoredRecords,
+  mountRecords,
+  observeAction,
+  percentOf,
+  saveStoredRecords,
+} from './records.mjs'
 import { CAPACITY, createSession, DAYS, GOODS, MARKET, STARTING_COINS } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -8,6 +17,7 @@ let session = createSession()
 let good = 'grain'
 let qty = 1
 let error = ''
+const records = loadStoredRecords()
 
 // The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
 const KEY = 'harbor-market-lang'
@@ -41,10 +51,14 @@ const pick = GOODS.map((g) => {
   $('pick').append(b)
   return b
 })
-const act = (fn) => {
+const act = (fn, action = null, item = null) => {
+  const before = session.state()
   try {
     fn()
     error = ''
+    if (action && observeAction(records, action, item, before, session.state())) {
+      saveStoredRecords(records)
+    }
   } catch (e) {
     error = e.message // the quantity and good stay, so the player can correct them
   }
@@ -58,9 +72,9 @@ $('more').addEventListener('click', () => {
   qty = Math.min(CAPACITY, qty + 1)
   render()
 })
-$('buy').addEventListener('click', () => act(() => session.buy(good, qty)))
-$('sell').addEventListener('click', () => act(() => session.sell(good, qty)))
-$('next').addEventListener('click', () => act(() => session.advance()))
+$('buy').addEventListener('click', () => act(() => session.buy(good, qty), 'buy', good))
+$('sell').addEventListener('click', () => act(() => session.sell(good, qty), 'sell', good))
+$('next').addEventListener('click', () => act(() => session.advance(), 'advance', null))
 $('again').addEventListener('click', () => {
   session = createSession()
   error = ''
@@ -70,8 +84,12 @@ $('again').addEventListener('click', () => {
 function render() {
   const w = WORDS[lang]
   document.documentElement.lang = lang
+  document.documentElement.dataset.recordsPct = String(percentOf(records))
   $('lang').textContent = w.other
-  for (const [id, text] of Object.entries(w)) if (typeof text === 'string' && $(id) && id !== 'less' && id !== 'more') $(id).textContent = text
+  for (const [id, text] of Object.entries(w))
+    if (typeof text === 'string' && $(id) && id !== 'less' && id !== 'more' && id !== 'records') $(id).textContent = text
+  $('records').textContent = buttonLabel(records, lang)
+  $('records').classList.toggle('has-new', hasNew(records))
   for (const id of ['less', 'more']) $(id).setAttribute('aria-label', w[id])
   const s = session.state()
   $('coins').textContent = String(s.coins)
@@ -91,6 +109,16 @@ function render() {
   $('error').textContent = error && w.refused(error)
   $('status').textContent = s.settled ? w.settled(s.coins, s.coins - STARTING_COINS) : w.day(s.day, DAYS, s.space, CAPACITY)
 }
+
+const recordsModal = mountRecords({
+  getRecords: () => records,
+  getLang: () => lang,
+  onViewed: () => {
+    saveStoredRecords(records)
+    render()
+  },
+})
+$('records').addEventListener('click', () => recordsModal.open())
 
 // The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
 // there is no clock to stop: help.js keeps the keys away from the page while it is open.
